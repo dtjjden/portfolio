@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHEN HONG | Personal Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts-d-gstatic-d-com-s-gmn.p-tga.tuanai.me" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #1a1a1a;
+            --accent-color: #c53030;
+            --bg-off-white: #fcfcfc;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-off-white);
+            color: var(--primary-color);
+            overflow-x: hidden;
+        }
+
+        .logo {
+            font-family: 'Dancing Script', cursive;
+            color: var(--accent-color);
+            font-size: 2.2rem;
+            letter-spacing: 0.05em;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+
+        .floating-element {
+            position: absolute;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.4;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes heartSpin3D {
+            0% { transform: perspective(800px) rotateY(0deg) translateY(0); }
+            25% { transform: perspective(800px) rotateY(90deg) translateY(-5px); }
+            50% { transform: perspective(800px) rotateY(180deg) translateY(-10px); }
+            75% { transform: perspective(800px) rotateY(270deg) translateY(-5px); }
+            100% { transform: perspective(800px) rotateY(360deg) translateY(0); }
+        }
+
+        .human-made-heart {
+            animation: heartSpin3D 5s linear infinite;
+            filter: drop-shadow(0px 15px 20px rgba(0,0,0,0.2));
+            margin: 0 auto;
+            display: block;
+            transform-style: preserve-3d;
+        }
+
+        nav a {
+            font-size: 0.85rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            transition: color 0.3s;
+            font-weight: 600;
+        }
+
+        nav a:hover {
+            color: var(--accent-color);
+        }
+
+        section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 6rem 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            color: #888;
+            margin-bottom: 3rem;
+        }
+
+        .work-card {
+            background: white;
+            border: 1px solid #eee;
+            transition: all 0.4s ease;
+            overflow: hidden;
+        }
+
+        .work-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            border-color: var(--primary-color);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        .exp-item {
+            position: relative;
+            padding-bottom: 3rem;
+            border-left: 1px dashed #ddd;
+            padding-left: 2rem;
+            margin-left: 0.5rem;
+        }
+        .exp-item:last-child {
+            border-left: none;
+            padding-bottom: 0;
+        }
+        .exp-dot {
+            position: absolute;
+            left: -5px;
+            top: 5px;
+            width: 9px;
+            height: 9px;
+            background: var(--accent-color);
+            border-radius: 50%;
+        }
+
+        /* --- 新增：唱片机播放器样式 --- */
+        .record-player-widget {
+            position: fixed;
+            left: -25px; /* 默认状态下吸附在最左侧，隐藏一半不遮挡信息 */
+            bottom: 60px;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            transition: left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+        .record-player-widget:hover,
+        .record-player-widget.playing {
+            left: 20px; /* 交互或播放时完整滑出 */
+        }
+        .record-disk {
+            width: 48px;
+            height: 48px;
+            background: #1a1a1a;
+            border-radius: 50%;
+            border: 2px solid #e5e5e5;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 2px 4px 10px rgba(0,0,0,0.1);
+        }
+        /* 唱片纹理及内圈 */
+        .record-disk::before {
+            content: '';
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--accent-color);
+            border: 1px solid #444;
+        }
+        .record-disk::after {
+            content: '';
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: #fcfcfc;
+            position: absolute;
+        }
+        /* 极简手绘唱针 */
+        .tonearm {
+            position: absolute;
+            top: -5px;
+            right: -10px;
+            width: 40px;
+            height: 40px;
+            transform-origin: 30px 10px;
+            transform: rotate(-35deg); /* 暂停状态拨开 */
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+        }
+        .tonearm svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(1px 2px 2px rgba(0,0,0,0.2));
+        }
+        /* 播放动画 */
+        .record-player-widget.playing .record-disk {
+            animation: record-spin 3s linear infinite;
+        }
+        .record-player-widget.playing .tonearm {
+            transform: rotate(5deg); /* 播放时拨向唱片 */
+        }
+        @keyframes record-spin {
+            100% { transform: rotate(360deg); }
+        }
+        /* 音符飘出动画 */
+        .music-notes {
+            position: absolute;
+            top: -15px;
+            right: -15px;
+            font-size: 14px;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .record-player-widget.playing .music-notes {
+            animation: float-notes 2s ease-in-out infinite;
+        }
+        @keyframes float-notes {
+            0% { opacity: 0; transform: translate(0, 0) scale(0.8); }
+            50% { opacity: 1; transform: translate(8px, -15px) scale(1.2); }
+            100% { opacity: 0; transform: translate(16px, -30px) scale(0.8); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="background-elements"></div>
+
+    <!-- --- 新增：背景音乐播放器 --- -->
+    <div id="record-player" class="record-player-widget" title="点击播放/暂停背景音乐">
+        <audio id="bgm-audio" src="BGM.mp3" loop></audio>
+        <div class="record-disk"></div>
+        <div class="tonearm">
+            <!-- SVG绘制的简约唱针 -->
+            <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="30" cy="10" r="4" fill="#333"/>
+                <circle cx="30" cy="10" r="1.5" fill="#fcfcfc"/>
+                <path d="M30 10 C 25 15, 20 25, 10 32" stroke="#333" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M8 28 L 12 36 L 6 38 Z" fill="#333" stroke="#333" stroke-width="1.5" stroke-linejoin="round"/>
+            </svg>
+        </div>
+        <div class="music-notes">🎵</div>
+    </div>
+
+    <header class="fixed top-0 w-full px-8 py-6 flex justify-between items-end z-50 mix-blend-multiply">
+        <div class="logo">CHEN HONG</div>
+        <nav class="hidden md:flex gap-10">
+            <a href="#about">About</a>
+            <a href="#experience">Experience</a>
+            <a href="#works">Works</a>
+            <a href="#contact">Contact</a>
+        </nav>
+        <div class="md:hidden text-2xl font-bold cursor-pointer">☰</div>
+    </header>
+
+    <section id="about" class="pt-32">
+        <div class="max-w-3xl text-center">
+            <div class="mb-12">
+                <svg width="140" height="140" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="human-made-heart">
+                    <defs>
+                        <radialGradient id="heart3d" cx="30%" cy="30%" r="70%">
+                            <stop offset="0%" stop-color="#666666"/>
+                            <stop offset="20%" stop-color="#2a2a2a"/>
+                            <stop offset="100%" stop-color="#050505"/>
+                        </radialGradient>
+                    </defs>
+                    <path d="M60 95 C 10 65, 20 25, 40 15 C 50 10, 60 25, 60 25 C 60 25, 70 10, 80 15 C 100 25, 110 65, 60 95 Z" fill="url(#heart3d)"/>
+                </svg>
+            </div>
+            <p class="text-gray-500 leading-relaxed max-w-xl mx-auto mt-8">
+                你好，我叫陈红，来自安徽六安。<br>
+                本硕就读于 <span class="text-black font-semibold">浙江传媒学院</span>（本科：数字媒体技术 /硕士：广播电视编导）。<br><br>
+                我拥有较丰富的大型综艺节目、晚会及新媒体运营策划经验，熟练掌握 AIGC 与各类影视后期软件如：PS、PR、剪映等。<br>
+                技能证书：英语六级、计算机二级、演出经纪人资格证。
+            </p>
+        </div>
+    </section>
+
+    <section id="experience" class="bg-white/50 backdrop-blur-sm">
+        <span class="section-title">Experience</span>
+        <div class="max-w-4xl w-full px-4">
+            <div class="flex flex-col">
+                
+                <div class="exp-item">
+                    <div class="exp-dot"></div>
+                    <div class="flex flex-col md:flex-row gap-4">
+                        <div class="md:w-1/3 text-gray-400 font-mono text-sm">2025.12.18 - 2026.01.30</div>
+                        <div class="md:w-2/3">
+                            <h3 class="text-lg font-semibold text-black">浙江广播电视集团 | 晚会导演（实习）</h3>
+                            <p class="text-sm text-gray-600 mt-1">参与浙江卫视2026越剧春晚节目内容的策划及现场执行相关工作。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exp-item">
+                    <div class="exp-dot"></div>
+                    <div class="flex flex-col md:flex-row gap-4">
+                        <div class="md:w-1/3 text-gray-400 font-mono text-sm">2025.11</div>
+                        <div class="md:w-2/3">
+                            <h3 class="text-lg font-semibold text-black">澳门喜彩文化 | 全运会体展导演（项目聘）</h3>
+                            <p class="text-sm text-gray-600 mt-1">参与中华人民共和国第十五届运动会篮球男子U18赛事项目的体育展示工作。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exp-item">
+                    <div class="exp-dot"></div>
+                    <div class="flex flex-col md:flex-row gap-4">
+                        <div class="md:w-1/3 text-gray-400 font-mono text-sm">2025.09 - 2025.11</div>
+                        <div class="md:w-2/3">
+                            <h3 class="text-lg font-semibold text-black">杭州力心创新信息科技有限公司 | 活动策划（实习）</h3>
+                            <p class="text-sm text-gray-600 mt-1">参与公司人才创新创业活动项目的内容策划及现场执行。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exp-item">
+                    <div class="exp-dot"></div>
+                    <div class="flex flex-col md:flex-row gap-4">
+                        <div class="md:w-1/3 text-gray-400 font-mono text-sm">2025.07</div>
+                        <div class="md:w-2/3">
+                            <h3 class="text-lg font-semibold text-black">澳门喜彩文化 | 舞台执行（实习）</h3>
+                            <p class="text-sm text-gray-600 mt-1">参与澳门国际青少年演艺节活动现场执行，完成舞台执行工作。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exp-item">
+                    <div class="exp-dot"></div>
+                    <div class="flex flex-col md:flex-row gap-4">
+                        <div class="md:w-1/3 text-gray-400 font-mono text-sm">2025.03 - 2025.06</div>
+                        <div class="md:w-2/3">
+                            <h3 class="text-lg font-semibold text-black">值得买科技（杭州）有限公司 | 编剧（项目聘）</h3>
+                            <p class="text-sm text-gray-600 mt-1">参与公司第三季度公路旅行微综艺项目策划，担任编剧一职，带领团队完成整季节目台本编写。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exp-item">
+                    <div class="exp-dot"></div>
+                    <div class="flex flex-col md:flex-row gap-4">
+                        <div class="md:w-1/3 text-gray-400 font-mono text-sm">2025.02 - 2025.03</div>
+                        <div class="md:w-2/3">
+                            <h3 class="text-lg font-semibold text-black">杭州点火樱桃影视传媒有限公司 | 编剧（实习）</h3>
+                            <p class="text-sm text-gray-600 mt-1">参与《种地吧第三季》节目现场执行工作及后期台本素材梳理编写。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exp-item">
+                    <div class="exp-dot"></div>
+                    <div class="flex flex-col md:flex-row gap-4">
+                        <div class="md:w-1/3 text-gray-400 font-mono text-sm">2024.04 - 2024.05</div>
+                        <div class="md:w-2/3">
+                            <h3 class="text-lg font-semibold text-black">无忧传媒集团有限公司 | 执行导演（项目聘）</h3>
+                            <p class="text-sm text-gray-600 mt-1">参与无忧传媒公司达人直播运动会项目策划及现场执行。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exp-item">
+                    <div class="exp-dot"></div>
+                    <div class="flex flex-col md:flex-row gap-4">
+                        <div class="md:w-1/3 text-gray-400 font-mono text-sm">2023.05 - 2023.08</div>
+                        <div class="md:w-2/3">
+                            <h3 class="text-lg font-semibold text-black">优酷信息技术有限公司 | 真人秀导演（项目聘）</h3>
+                            <p class="text-sm text-gray-600 mt-1">参与《一拍即合的我们》节目内容的策划、担任艺人fpd完成录制现场相关工作。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exp-item">
+                    <div class="exp-dot"></div>
+                    <div class="flex flex-col md:flex-row gap-4">
+                        <div class="md:w-1/3 text-gray-400 font-mono text-sm">2023.03 - 2023.05</div>
+                        <div class="md:w-2/3">
+                            <h3 class="text-lg font-semibold text-black">北京爱奇艺科技有限公司 | 游戏导演（项目聘）</h3>
+                            <p class="text-sm text-gray-600 mt-1">参与《萌探探探案3》节目内容中游戏部分的策划以及录制现场游戏内容的执行工作。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exp-item">
+                    <div class="exp-dot"></div>
+                    <div class="flex flex-col md:flex-row gap-4">
+                        <div class="md:w-1/3 text-gray-400 font-mono text-sm">2022.12 - 2023.01</div>
+                        <div class="md:w-2/3">
+                            <h3 class="text-lg font-semibold text-black">浙江广播电视集团 | 真人秀导演（实习）</h3>
+                            <p class="text-sm text-gray-600 mt-1">参与《无限超越班》节目内容的策划、担任艺人fpd完成录制现场相关工作。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exp-item">
+                    <div class="exp-dot"></div>
+                    <div class="flex flex-col md:flex-row gap-4">
+                        <div class="md:w-1/3 text-gray-400 font-mono text-sm">2022.05 - 2022.07</div>
+                        <div class="md:w-2/3">
+                            <h3 class="text-lg font-semibold text-black">北京爱奇艺科技有限公司 | 真人秀导演（实习）</h3>
+                            <p class="text-sm text-gray-600 mt-1">参与《萌探探探案2》节目内容的策划、担任艺人fpd完成录制现场相关工作。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exp-item">
+                    <div class="exp-dot"></div>
+                    <div class="flex flex-col md:flex-row gap-4">
+                        <div class="md:w-1/3 text-gray-400 font-mono text-sm">2022.03 - 2022.04</div>
+                        <div class="md:w-2/3">
+                            <h3 class="text-lg font-semibold text-black">智周文华传播有限公司 | 宣发运营（实习）</h3>
+                            <p class="text-sm text-gray-600 mt-1">参与《接招吧!前辈》《极限挑战》两档综艺节目宣发文案的策划及撰写。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exp-item">
+                    <div class="exp-dot"></div>
+                    <div class="flex flex-col md:flex-row gap-4">
+                        <div class="md:w-1/3 text-gray-400 font-mono text-sm">2021.09 - 2021.01</div>
+                        <div class="md:w-2/3">
+                            <h3 class="text-lg font-semibold text-black">浙江广播电视集团 | 真人秀导演（实习）</h3>
+                            <p class="text-sm text-gray-600 mt-1">参与《青春环游记3》节目内容的策划、担任艺人fpd完成录制现场相关工作。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exp-item">
+                    <div class="exp-dot"></div>
+                    <div class="flex flex-col md:flex-row gap-4">
+                        <div class="md:w-1/3 text-gray-400 font-mono text-sm">2021.08 - 2021.09</div>
+                        <div class="md:w-2/3">
+                            <h3 class="text-lg font-semibold text-black">上海唯众传媒股份有限公司 | 执行导演（实习）</h3>
+                            <p class="text-sm text-gray-600 mt-1">参与小红书《2021WILL品牌大赏》 晚会策划及现场执行工作。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exp-item">
+                    <div class="exp-dot"></div>
+                    <div class="flex flex-col md:flex-row gap-4">
+                        <div class="md:w-1/3 text-gray-400 font-mono text-sm">2021.03 - 2021.07</div>
+                        <div class="md:w-2/3">
+                            <h3 class="text-lg font-semibold text-black">霍尔果斯原子娱乐传媒有限公司 | 真人秀导演（实习）</h3>
+                            <p class="text-sm text-gray-600 mt-1">参与《奇异剧本鲨》节目中艺人fpd工作的执行及完成录制现场相关工作。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exp-item">
+                    <div class="exp-dot"></div>
+                    <div class="flex flex-col md:flex-row gap-4">
+                        <div class="md:w-1/3 text-gray-400 font-mono text-sm">2020.10 - 2021.07</div>
+                        <div class="md:w-2/3">
+                            <h3 class="text-lg font-semibold text-black">湖南芒果培优教育咨询有限责任公司 | 新媒体运营（实习）</h3>
+                            <p class="text-sm text-gray-600 mt-1">参与机构新媒体平台账号的运营工作，包括微博、抖音及小红书等主流平台的日常内容更新与维护。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exp-item">
+                    <div class="exp-dot"></div>
+                    <div class="flex flex-col md:flex-row gap-4">
+                        <div class="md:w-1/3 text-gray-400 font-mono text-sm">2020.09 - 2021.05</div>
+                        <div class="md:w-2/3">
+                            <h3 class="text-lg font-semibold text-black">仓令(杭州)文化艺术有限公司 | 新媒体运营（实习）</h3>
+                            <p class="text-sm text-gray-600 mt-1">负责公司新媒体账号运营工作，负责公众号文案策划、APP文案生产。</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <section id="works">
+        <span class="section-title">Works</span>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 max-w-6xl w-full px-4">
+            
+            <div class="work-card group cursor-pointer">
+                <a href="https://www.bilibili.com/video/BV1JY9TBpEwP/" target="_blank" class="block">
+                    <div class="aspect-video bg-gray-100 overflow-hidden relative">
+                        <img src="ly.png" alt="《Love yourself》MV短片" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
+                    </div>
+                    <div class="p-5">
+                        <h4 class="text-base font-semibold mb-1 group-hover:text-[var(--accent-color)] transition-colors">《Love yourself》MV短片</h4>
+                        <p class="text-xs text-gray-500 leading-relaxed mt-1">该音乐MV的视频内容主要通过Seko、vidu、可灵、tapnow等平台的图生视频软件生成，音乐由mureka创作，歌词由本人填写，而MV的角色、场景及分镜设计则通过各类图片与视频处理软件协作完成。</p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="work-card group cursor-pointer">
+                <a href="https://www.bilibili.com/video/BV1iKA5zxENz/" target="_blank" class="block">
+                    <div class="aspect-video bg-gray-100 overflow-hidden relative">
+                        <img src="1.png" alt="作品1" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
+                    </div>
+                    <div class="p-5">
+                        <h4 class="text-base font-semibold mb-1 group-hover:text-[var(--accent-color)] transition-colors">《LIGHT》AI音乐短片</h4>
+                        <p class="text-xs text-gray-500 leading-relaxed mt-1">这部音乐短片由多款AIGC工具协作完成，歌词内容取材于创作者的亲身经历；音乐部分通过mureka、suno生成，镜头画面则借助即梦、可灵、vidu、tapnow及剪映图生视频平台制作。</p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="work-card group cursor-pointer">
+                <a href="https://www.bilibili.com/video/BV1pqwyzXER5/" target="_blank" class="block">
+                    <div class="aspect-video bg-gray-100 overflow-hidden relative">
+                        <img src="2.webp" alt="作品2" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
+                    </div>
+                    <div class="p-5">
+                        <h4 class="text-base font-semibold mb-1 group-hover:text-[var(--accent-color)] transition-colors">《山海经·异兽奇谈》 AI短片</h4>
+                        <p class="text-xs text-gray-500 leading-relaxed mt-1">以充满奇幻色彩的古籍《山海经》为灵感源泉，制作一部介绍书中各类奇异兽类的AI短视频。该视频通过Midjourney、即梦、可灵、vidu、runway等多款AIGC工具协作完成。</p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="work-card group cursor-pointer">
+                <a href="https://www.bilibili.com/video/BV1aKTy6aEM9/" target="_blank" class="block">
+                    <div class="aspect-video bg-gray-100 overflow-hidden relative">
+                        <img src="3.webp" alt="作品3" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
+                    </div>
+                    <div class="p-5">
+                        <h4 class="text-base font-semibold mb-1 group-hover:text-[var(--accent-color)] transition-colors">《邦帮帮》广告片</h4>
+                        <p class="text-xs text-gray-500 leading-relaxed mt-1">第23届上海国际大学生广告节参赛作品，荣获大赛三等奖作品。</p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="work-card group cursor-pointer">
+                <a href="https://www.bilibili.com/video/BV1DMTy6cEWG/" target="_blank" class="block">
+                    <div class="aspect-video bg-gray-100 overflow-hidden relative">
+                        <img src="5.webp" alt="作品5" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
+                    </div>
+                    <div class="p-5">
+                        <h4 class="text-base font-semibold mb-1 group-hover:text-[var(--accent-color)] transition-colors">《非遗仙居花灯交互网站》</h4>
+                        <p class="text-xs text-gray-500 leading-relaxed mt-1">通过3D网站技术与三维模型的结合，再现仙居花灯精湛的制作工艺，并以THREE.JS技术为核心，实现仙居花灯3D模型的全方位展示，让更多人感受这项非物质文化遗产的魅力。</p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="work-card group cursor-pointer">
+                <a href="https://www.bilibili.com/video/BV1eFTy6iELY/" target="_blank" class="block">
+                    <div class="aspect-video bg-gray-100 overflow-hidden relative">
+                        <img src="6.webp" alt="作品6" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
+                    </div>
+                    <div class="p-5">
+                        <h4 class="text-base font-semibold mb-1 group-hover:text-[var(--accent-color)] transition-colors">3D越剧盲盒交互网站</h4>
+                        <p class="text-xs text-gray-500 leading-relaxed mt-1">恰逢越剧诞生120周年之际，借助AI模型网站生成越剧经典角色形象，并将其与交互网站相结合，通过盲盒游戏的形式，展现越剧文化的独特魅力。</p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="work-card group cursor-pointer">
+                <a href="https://www.bilibili.com/video/BV1aNTy6AEh9/" target="_blank" class="block">
+                    <div class="aspect-video bg-gray-100 overflow-hidden relative">
+                        <img src="7.webp" alt="作品7" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
+                    </div>
+                    <div class="p-5">
+                        <h4 class="text-base font-semibold mb-1 group-hover:text-[var(--accent-color)] transition-colors">粒子交互网站</h4>
+                        <p class="text-xs text-gray-500 leading-relaxed mt-1">通过Gemini Pro模型对粒子网站进行编写与润色，将自我介绍与粒子交互形式趣味融合，开创了全新的介绍形式。</p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="work-card group cursor-pointer">
+                <a href="project-yuanlai.html" class="block">
+                    <div class="aspect-video bg-gray-100 overflow-hidden relative">
+                        <img src="8.webp" alt="作品8" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
+                    </div>
+                    <div class="p-5">
+                        <h4 class="text-base font-semibold mb-1 group-hover:text-[var(--accent-color)] transition-colors">《原来》APP-GUI界面设计</h4>
+                        <p class="text-xs text-gray-500 leading-relaxed mt-1">原创交友类应用软件GUI界面设计，整体风格，治愈温暖，采用暖色系配色为主，以插画风为主要视觉表现形式。</p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="work-card group cursor-pointer">
+                <a href="project-xiaoyu.html" class="block">
+                    <div class="aspect-video bg-gray-100 overflow-hidden relative">
+                        <img src="9.jpg" alt="作品9" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
+                    </div>
+                    <div class="p-5">
+                        <h4 class="text-base font-semibold mb-1 group-hover:text-[var(--accent-color)] transition-colors">小郁IP形象全案设计</h4>
+                        <p class="text-xs text-gray-500 leading-relaxed mt-1">AI生图工具辅助IP形象生成，主要采用Gemini的Nano banana2模型来生成IP形象全案内容，涵盖IP形象三视图、多表情设计、周边产品设计、场景设计等。</p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="work-card group cursor-pointer">
+                <div class="aspect-video bg-gray-100 overflow-hidden relative">
+                    <img src="10.webp" alt="未来" class="w-full h-full object-cover opacity-50">
+                </div>
+                <div class="p-5">
+                    <h4 class="text-base font-semibold mb-1 group-hover:text-[var(--accent-color)] transition-colors">未完待续</h4>
+                    <p class="text-xs text-gray-500 leading-relaxed mt-1">探索更多可能...</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="text-center bg-white/30 backdrop-blur-sm">
+        <span class="section-title">Contact</span>
+        <h2 class="text-3xl mb-10 font-semibold tracking-wide">期待与你的相遇</h2>
+        
+        <div class="flex flex-col items-center gap-4">
+            <!-- 电话号码文本修改，并增加 rounded-full 类名实现圆角矩形效果 -->
+            <div class="bg-[var(--primary-color)] text-white px-8 py-3 font-semibold tracking-wider rounded-full">TEL：19975262763</div>
+            <!-- 原电话位置替换为微信号 -->
+            <p class="text-gray-500 mt-2 tracking-wide">WECHAT：ch18356438221</p>
+        </div>
+        
+        <!-- 底部原有链接替换为可爱的小黑色爱心 -->
+        <div class="mt-16 flex justify-center gap-6 text-[var(--primary-color)] text-xl opacity-90">
+            <span>♥</span>
+            <span>♥</span>
+            <span>♥</span>
+            <span>♥</span>
+            <span>♥</span>
+        </div>
+    </section>
+
+    <script>
+        const container = document.getElementById('background-elements');
+        const shapes = [
+            `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="1.2"><path d="M12 2L13.5 9H21L15 13.5L17 21L12 17L7 21L9 13.5L3 9H10.5L12 2Z"/></svg>`,
+            `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="1.2"><circle cx="12" cy="12" r="6"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M19.07 4.93l-1.41 1.41M6.34 17.66l-1.41 1.41M19.07 19.07l-1.41-1.41M6.34 6.34l-1.41-1.41"/></svg>`,
+            `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="1.2"><path d="M12 22C12 22 10 16 16 12C22 8 12 2 12 2"/></svg>`
+        ];
+
+        for (let i = 0; i < 18; i++) {
+            const el = document.createElement('div');
+            el.className = 'floating-element';
+            el.innerHTML = shapes[Math.floor(Math.random() * shapes.length)];
+            el.style.top = `${Math.random() * 100}%`;
+            el.style.left = `${Math.random() * 100}%`;
+            el.style.animationDelay = `${Math.random() * 5}s`;
+            el.style.animationDuration = `${6 + Math.random() * 6}s`;
+            container.appendChild(el);
+        }
+
+        document.addEventListener('mousemove', (e) => {
+            const x = e.clientX / window.innerWidth;
+            const y = e.clientY / window.innerHeight;
+            const elements = document.querySelectorAll('.floating-element');
+            elements.forEach((el, index) => {
+                const speed = (index % 5) + 1;
+                el.style.transform = `translate(${(x - 0.5) * 30 * speed}px, ${(y - 0.5) * 30 * speed}px)`;
+            });
+        });
+
+        // --- 新增：播放器交互逻辑 ---
+        const recordPlayer = document.getElementById('record-player');
+        const bgmAudio = document.getElementById('bgm-audio');
+        let isPlaying = false;
+
+        recordPlayer.addEventListener('click', () => {
+            if (isPlaying) {
+                bgmAudio.pause();
+                recordPlayer.classList.remove('playing');
+            } else {
+                bgmAudio.play();
+                recordPlayer.classList.add('playing');
+            }
+            isPlaying = !isPlaying;
+        });
+    </script>
+</body>
+</html>
